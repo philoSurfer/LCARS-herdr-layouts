@@ -21,9 +21,9 @@ const P = {
 // the frame on red alert: the light grey turns red, as on the ALERT CONDITION: RED displays. Status colours stay.
 const RED = { ...P, light: "#e7442a", mid: "#b8321c", dark: "#7d2012", accent: "#ffb8a8", glint: "#ff6a4d", mid2: "#a32c18",
   ghost: "#2a0b06" };
-// each status its own colour: working blue, needing you red, done amber, standing by mid grey. Blue is ours, not the
-// reference's, so working can be told from the grey frame and from standing by.
-const STATUS = { working: "#66b8e0", blocked: "#e7442a", done: "#f2b24a", idle: "#6d748c" };
+// each status its own colour, from the reference palette (amber is the one addition, for done): working light, needing you
+// red, done amber, standing by mid. Working and standing by differ by lightness, icon and motion, as the reference does it.
+const STATUS = { working: "#9ea5ba", blocked: "#e7442a", done: "#f2b24a", idle: "#6d748c" };
 const WORD = { working: "WORKING", blocked: "NEEDS YOU", done: "DONE", idle: "STANDING BY" };
 const T = 12; // a band's thickness
 const R = 24; // a loop's outer corner
