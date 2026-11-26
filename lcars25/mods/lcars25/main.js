@@ -68,7 +68,7 @@ const V = "#a48fe0";
 const VIOLET = { ...P, light: V, mid: "#706198", dark: "#3b3351", accent: "#d9ceff", glint: "#c4b4f2", mid2: "#5f5284", ghost: "#1a1626" };
 // LFSI's state words, each with its icon (mods/lcars25/phase-<icon>.svg); a tab name ending in anything else has no phase
 const PHASE_ICON = { open: "open", building: "building", review: "review", verify: "verify", integrating: "integrating",
-  "waiting on you": "waiting", shipped: "shipped", stopped: "stopped", ready: "ready" };
+  "waiting on you": "waiting", shipped: "shipped", stopped: "stopped", ready: "ready", "run done": "ready" };
 const UNDERWAY = new Set(["open", "building", "review", "verify", "integrating"]);
 const RUNNING = new Set(["building", "review", "verify"]);
 function phase(name) {
@@ -379,7 +379,7 @@ export default class Lcars25 extends View {
       const m = lane.has(a.tab) && a.status !== "blocked" && !fin;
       const c = m ? V : fin ? P.amber : STATUS[a.status] ?? f.mid;
       // the tab's own name leads; a bare number or no name keeps the program in front of it
-      const name = a.tab_name && !/^\d+$/.test(a.tab_name) ? up(a.tab_name) : up(`${a.program?.name ?? a.app ?? "agent"} · ${a.tab_name ?? ""}`).replace(/ · $/, "");
+      const name = a.tab_name && !/^\d+$/.test(a.tab_name) ? up(phase(a.tab_name)?.what ?? a.tab_name) : up(`${a.program?.name ?? a.app ?? "agent"} · ${a.tab_name ?? ""}`).replace(/ · $/, "");
       const strong = a.status !== "idle" || a.focused || fin;
       const tone = c; // the status word and its icon in the status colour
       const word = m ? phase(a.tab_name).label : fin ? "DONE" : WORD[a.status] ?? up(a.status);
@@ -482,7 +482,9 @@ export default class Lcars25 extends View {
         .child(div().flex_1())
         .when(t.status === "working" || t.status === "done", (el) => el
           .child(div().relative().w(8).h(8).mb(3).flex_none().bg(t.status === "done" ? P.amber : P.black)))
-        .child(div().relative().flex_none().child(up(t.name)));
+        .child(div().relative().flex_none().child(up(phase(t.name)?.what ?? t.name)))
+        .when(!!phase(t.name), (el) => { const ph = phase(t.name); return el.child(h_flex().relative().flex_none().h(14).px(5).mb(1).gap(4).bg(P.black).items_center()
+          .text_color(ph.color).text_size(12).child(svg(`mods/lcars25/phase-${ph.icon}.svg`).flex_none().size(10).text_color(ph.color)).child(ph.label)); });
     };
     return h_flex().id("tab-bar").size_full().bg(P.bg).gap(GAP).on_mouse_down("right", onRight(globalMenu))
       .children(shown.map(seg))
@@ -619,15 +621,11 @@ export default class Lcars25 extends View {
     if (!p) return div();
     const st = p.status;
     const c = STATUS[st];
-    // the LFSI phase of the pane's tab: its icon and word, in the phase's colour
-    const ph = phase(spaces().flatMap((s) => s.tabs).find((t) => t.id === p.tab)?.name);
     return h_flex().id(`pane-${p.pane}`).size_full().bg(P.bg).items_center().gap(6).px(6)
       .child(div().flex_none().h(14).px(8).bg(p.focused ? f.light : f.dark).flex().items_center()
         .text_color(p.focused ? P.black : f.mid).text_size(12).font_weight(700).child(up(p.program?.name ?? p.app ?? p.mod ?? "shell")))
       .when(!!c, (el) => el.child(h_flex().flex_none().gap(4).items_center().text_color(c).text_size(12).font_weight(700)
         .child(sicon(`pane-${p.pane}`, st, c, 12)).child(WORD[st])))
-      .when(!!ph, (el) => el.child(h_flex().flex_none().gap(4).items_center().text_color(ph.color).text_size(12).font_weight(700)
-        .child(svg(`mods/lcars25/phase-${ph.icon}.svg`).flex_none().size(12).text_color(ph.color)).child(ph.label)))
       .child(div().flex_1().min_w(0).text_color(f.light).text_size(12).truncate().child(up(p.title)))
       .when(!!p.branch, (el) => el.child(div().flex_none().text_color(P.red).text_size(12).child(up(p.branch))));
   }
