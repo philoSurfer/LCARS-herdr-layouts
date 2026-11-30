@@ -28,6 +28,7 @@ const WORD = { working: "WORKING", blocked: "NEEDS YOU", done: "DONE", idle: "ST
 const T = 12; // a band's thickness
 const R = 24; // a loop's outer corner
 const r = 12; // and its inner one
+const W = 16; // the four corners that are the window's own: macOS clips the window at this radius, so they follow it
 const SIDE = 232; // the sidebar's width (the layout's too)
 const INNER = SIDE - 2 * T - 6; // the width of a row inside the sidebar's loop
 const ROW = 24; // a space's row
@@ -327,7 +328,7 @@ export default class Lcars25 extends View {
     const f = frame(), on = this.on;
     const space = spaces().find((s) => s.active);
     return v_flex().id("sidetop").size_full().bg(P.bg).gap(4).on_mouse_down("right", onRight(globalMenu))
-      .child(fade(div().id("machine").w_full().h(STRIP).flex_none().bg(f.mid).rounded_tl(R).rounded_tr(4).flex().items_end().justify_end()
+      .child(fade(div().id("machine").w_full().h(STRIP).flex_none().bg(f.mid).rounded_tl(W).rounded_tr(4).flex().items_end().justify_end()
         .px(10).pb(2).text_color(P.black).text_size(13).font_weight(700).child(up(space?.machine ?? "this computer")), on, 0))
       .child(fade(div().id("loop-top").w_full().flex_1().min_h(0).bg(f.dark).rounded_tl(R).rounded_tr(R).pt(T).px(T), on, 1)
         .child(h_flex().size_full().bg(P.black).rounded_tl(r).rounded_tr(r).items_end().justify_end().gap(8).px(10)
@@ -442,7 +443,7 @@ export default class Lcars25 extends View {
   // The bottom of the sidebar's loop, with MENU and the gear (Herdr's settings) inside its curve.
   sideBottom() {
     const f = frame(), on = this.on;
-    return fade(div().id("loop-bottom").size_full().bg(f.dark).rounded_bl(R).rounded_br(R).pb(T).px(T), on, 4)
+    return fade(div().id("loop-bottom").size_full().bg(f.dark).rounded_bl(W).rounded_br(R).pb(T).px(T), on, 4)
       .on_mouse_down("right", onRight(globalMenu))
       .child(h_flex().size_full().bg(P.black).rounded_bl(r).rounded_br(r).items_start().justify_between().px(10).pt(4)
         .text_size(13).font_weight(700)
@@ -557,7 +558,7 @@ export default class Lcars25 extends View {
   // The loop's top-right corner, in the accent: as tall as the strip across the top, a band's width down the side.
   cap() {
     const f = frame(), on = this.on;
-    return fade(div().id("cap").relative().size_full().bg(f.accent).rounded_tr(R), on, 4)
+    return fade(div().id("cap").relative().size_full().bg(f.accent).rounded_tr(W), on, 4)
       .child(div().absolute().left(0).top(STRIP).w(40 - T).h(200).bg(P.bg).rounded_tr(r));
   }
 
@@ -578,7 +579,7 @@ export default class Lcars25 extends View {
 
   corner() {
     const f = frame(), on = this.on;
-    return fade(div().id("corner").relative().size_full().bg(f.mid).rounded_br(R), on, 8)
+    return fade(div().id("corner").relative().size_full().bg(f.mid).rounded_br(W), on, 8)
       .child(div().absolute().left(0).top(0).w(40 - T).h(44 - T).bg(P.bg).rounded_br(r));
   }
 
